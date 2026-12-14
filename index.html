@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GeText | مستخرج النصوص — أداة أندرويد مجانية وسريعة لاستخراج النصوص من الصور بدعم واسع للغات، تعمل بدون إنترنت، بدون تسجيل دخول، وبدون أذونات واسعة عبر System Picker." />
+  <meta name="theme-color" content="#0f766e" />
+  <title>GeText | مستخرج النصوص — استخراج النصوص بخصوصية وأوفلاين</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: rgba(15, 118, 110, 0.1);
+      --accent: #0284c7;
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 24px 50px -16px rgba(15, 118, 110, 0.16);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --transition: 0.25s ease;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #070d14;
+      --surface: #0f172a;
+      --surface-alt: #162238;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #2dd4bf;
+      --primary-hover: #5eead4;
+      --primary-soft: rgba(45, 212, 191, 0.12);
+      --accent: #38bdf8;
+      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 50px -16px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Cairo", "Plus Jakarta Sans", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      transition: background-color var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    html[lang="en"] body {
+      font-family: "Plus Jakarta Sans", "Cairo", sans-serif;
+    }
+
+    .container {
+      width: min(1140px, 92%);
+      margin-inline: auto;
+    }
+
+    /* Decorative background glow */
+    .bg-glow {
+      position: fixed;
+      inset: -120px 0 auto;
+      height: 520px;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(15, 118, 110, 0.14), transparent 55%),
+        radial-gradient(circle at 80% 15%, rgba(2, 132, 199, 0.12), transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Header / Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 74px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .brand-mark {
+      color: #061018;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-icon,
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      transition: all var(--transition);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      height: 40px;
+      padding: 0 13px;
+      font-size: 0.88rem;
+    }
+
+    .btn-icon:hover,
+    .btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      padding: 12px 22px;
+      font-size: 0.96rem;
+      box-shadow: var(--shadow);
+    }
+
+    html[data-theme="dark"] .btn-primary {
+      color: #061018;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      padding: 12px 20px;
+      font-size: 0.96rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 68px 0 48px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3.2rem);
+      line-height: 1.25;
+      font-weight: 800;
+      margin-bottom: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 60ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 26px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .trust-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Visual Mockup Card */
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dots i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: block;
+      background: var(--border);
+    }
+
+    .dots i:first-child { background: #f87171; }
+    .dots i:nth-child(2) { background: #fbbf24; }
+    .dots i:nth-child(3) { background: #34d399; }
+
+    .picker-box {
+      background: var(--surface-alt);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .picker-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+
+    .picker-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .extracted-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 0.9rem;
+    }
+
+    .extracted-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 42px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* Features Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+    }
+
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    html[data-theme="dark"] .step-num {
+      color: #061018;
+    }
+
+    /* Privacy Policy Section */
+    .policy-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: clamp(24px, 4vw, 48px);
+      box-shadow: var(--shadow);
+    }
+
+    .policy-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 20px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .policy-lead {
+      font-size: 1.02rem;
+      color: var(--text);
+      background: var(--primary-soft);
+      border-inline-start: 4px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      margin-bottom: 28px;
+    }
+
+    .policy-article {
+      margin-bottom: 26px;
+    }
+
+    .policy-article:last-child {
+      margin-bottom: 0;
+    }
+
+    .policy-article h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .policy-article p {
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .policy-list {
+      padding-inline-start: 22px;
+      color: var(--muted);
+    }
+
+    .policy-list li {
+      margin-bottom: 8px;
+    }
+
+    .policy-list strong {
+      color: var(--text);
+    }
+
+    .contact-box {
+      margin-top: 32px;
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .contact-box a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .contact-box a:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 0;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .grid-3,
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">GT</span>
+        <span data-i18n="brandName">GeText | مستخرج النصوص</span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#features" data-i18n="navFeatures">المزايا</a></li>
+          <li><a href="#how-it-works" data-i18n="navHow">طريقة العمل</a></li>
+          <li><a href="#privacy" data-i18n="navPrivacy">سياسة الخصوصية</a></li>
+          <li><a href="#contact" data-i18n="navContact">التواصل</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn-icon" id="langToggle" aria-label="Switch Language">
+          EN
+        </button>
+        <button type="button" class="btn-icon" id="themeToggle" aria-label="Toggle Theme" data-i18n="themeBtn">
+          ليلي
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge">
+            <span>✦</span>
+            <span data-i18n="heroBadge">أندرويد • أوفلاين بالكامل • System Picker</span>
+          </div>
+
+          <h1 data-i18n="heroTitle">
+            استخرج النصوص من الصور بذكاء و<span>خصوصية تامة</span>
+          </h1>
+
+          <p data-i18n="heroSubtitle">
+            تطبيق مجاني لنظام أندرويد يدعم لغات متعددة لاستخراج النصوص من الصور محليًا على جهازك — بدون إنترنت، بدون تسجيل دخول، وبدون طلب أذونات واسعة للوصول إلى الكاميرا أو المعرض.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#privacy" class="btn btn-primary" data-i18n="ctaPrivacy">اقرأ سياسة الخصوصية</a>
+            <a href="#features" class="btn btn-ghost" data-i18n="ctaFeatures">استكشف المزايا</a>
+          </div>
+
+          <div class="trust-strip">
+            <span data-i18n="trust1">✓ مجاني 100%</span>
+            <span data-i18n="trust2">✓ يعمل بدون إنترنت</span>
+            <span data-i18n="trust3">✓ بدون حسابات</span>
+            <span data-i18n="trust4">✓ System Picker فقط</span>
+          </div>
+        </div>
+
+        <aside class="preview-card" aria-label="App Workflow Preview">
+          <div class="preview-top">
+            <div class="dots" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </div>
+            <strong style="font-size: 0.88rem; color: var(--muted);" data-i18n="previewTag">On-Device OCR</strong>
+          </div>
+
+          <div class="picker-box">
+            <div class="picker-title" data-i18n="pickerTitle">Android System Picker</div>
+            <div class="picker-desc" data-i18n="pickerDesc">
+              تختار الصورة يدويًا عبر منتقي النظام المدمج؛ لا يطّلع التطبيق على مكتبة صورك بالكامل ولا يطلب أذونات إضافية.
+            </div>
+          </div>
+
+          <div class="extracted-box">
+            <div class="extracted-label" data-i18n="extractedLabel">Extracted Text • Local Device</div>
+            <p data-i18n="extractedSample" style="color: var(--text); font-weight: 600;">
+              «نص جاهز للنسخ والتعديل والمشاركة فورًا داخل جهازك دون إرساله إلى أي خادم خارجي.»
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="featuresTitle">لماذا GeText | مستخرج النصوص؟</h2>
+          <p data-i18n="featuresSubtitle">
+            هندسة بسيطة تركز على الأداء السريع، دعم اللغات المتعددة، واحترام خصوصية المستخدم دون تعقيد.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="icon-box">⚡</div>
+            <h3 data-i18n="f1Title">معالجة محلية بدون إنترنت</h3>
+            <p data-i18n="f1Desc">
+              يتم التعرف على النصوص مباشرة على هاتفك دون الحاجة لاتصال شبكة أو رفع صورك إلى خوادم خارجية.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box">🛡️</div>
+            <h3 data-i18n="f2Title">خصوصية عبر System Picker</h3>
+            <p data-i18n="f2Desc">
+              لا يطلب التطبيق أذونات الكاميرا أو الوصول الكامل إلى الصور، ويعتمد فقط على منتقي النظام لاختيار الصورة المحددة.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="icon-box">🌍</div>
+            <h3 data-i18n="f3Title">دعم واسع للغات ومجاني</h3>
+            <p data-i18n="f3Desc">
+              مصمم لدعم لغات متعددة دون تسجيل دخول أو اشتراكات أو تتبع للبيانات الشخصية.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="howTitle">كيف يعمل التطبيق؟</h2>
+          <p data-i18n="howSubtitle">ثلاث خطوات واضحة تحافظ على تحكمك الكامل بالصورة والنص.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="card">
+            <span class="step-num">1</span>
+            <h3 data-i18n="s1Title">اختر صورتك عبر System Picker</h3>
+            <p data-i18n="s1Desc">
+              افتح منتقي النظام في أندرويد وحدد الصورة التي ترغب في استخراج النص منها مباشرة.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="step-num">2</span>
+            <h3 data-i18n="s2Title">استخراج فوري على الجهاز</h3>
+            <p data-i18n="s2Desc">
+              يقوم التطبيق بقراءة النص محليًا على جهازك بدون إنترنت وبدون الحاجة لإنشاء حساب.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="step-num">3</span>
+            <h3 data-i18n="s3Title">انسخ أو عدّل أو شارك</h3>
+            <p data-i18n="s3Desc">
+              يبقى النص المستخرج تحت تصرفك الكامل على جهازك لتنسخه أو تستخدمه في أي وقت.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy Policy Section -->
+    <section id="privacy">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="policyHeading">سياسة الخصوصية</h2>
+          <p data-i18n="policySub">شفافية كاملة حول كيفية عمل تطبيق GeText | مستخرج النصوص وحماية بياناتك.</p>
+        </div>
+
+        <div class="policy-wrapper">
+          <div class="policy-meta">
+            <strong style="color: var(--text);" data-i18n="policyAppLabel">التطبيق: GeText | مستخرج النصوص</strong>
+            <span data-i18n="policyUpdated">آخر تحديث: 14 ديسمبر 2026</span>
+          </div>
+
+          <div class="policy-lead" data-i18n="policyLead">
+            مرحبًا بك في <strong>GeText | مستخرج النصوص</strong>! صُمّم هذا التطبيق ليكون أداة سريعة، مجانية، وموثوقة لاستخراج النصوص من الصور عبر نظام أندرويد، مع دعم واسع للغات، <strong>وبدون الحاجة إلى اتصال بالإنترنت أو تسجيل دخول أو أذونات واسعة للوصول إلى الجهاز</strong>. خصوصيتك هي الركيزة الأساسية لطريقة عمل التطبيق.
+          </div>
+
+          <div class="policy-article">
+            <h3 data-i18n="p1Title">1. ملخص سريع</h3>
+            <ul class="policy-list">
+              <li data-i18n="p1Li1"><strong>معالجة محلية بالكامل:</strong> تتم قراءة الصور واستخراج النصوص مباشرة على جهازك دون إرسالها إلى أي خوادم خارجية.</li>
+              <li data-i18n="p1Li2"><strong>يعمل بدون إنترنت:</strong> لا يتطلب التطبيق اتصالًا بالشبكة لأداء وظيفته الأساسية في استخراج النصوص.</li>
+              <li data-i18n="p1Li3"><strong>بدون تسجيل دخول:</strong> لا نطلب منك حسابًا، أو اسم مستخدم، أو كلمة مرور، أو أي بيانات شخصية لتعريف هويتك.</li>
+              <li data-i18n="p1Li4"><strong>بدون أذونات واسعة:</strong> لا يطلب التطبيق أذونات الكاميرا أو الوصول الكامل إلى الصور/الوسائط، ويعتمد فقط على <strong>منتقي النظام (System Picker)</strong>.</li>
+              <li data-i18n="p1Li5"><strong>مجاني بالكامل:</strong> التطبيق مجاني دون جمع أو بيع بيانات شخصية مقابل الاستخدام.</li>
+            </ul>
+          </div>
+
+          <div class="policy-article">
+            <h3 data-i18n="p2Title">2. البيانات التي نجمعها</h3>
+            <p data-i18n="p2Intro">
+              <strong>نحن لا نجمع أو نخزّن أو نشارك أو نبيع أي بيانات شخصية أو صور أو نصوص مستخرجة من جهازك.</strong>
+            </p>
+            <ul class="policy-list">
+              <li data-i18n="p2Li1"><strong>الصور المختارة عبر منتقي النظام (System Picker):</strong> عند اختيار صورة من خلال منتقي النظام المدمج في أندرويد، يحصل التطبيق فقط على الصورة المحددة التي اخترتها بنفسك، وتُعالج محليًا على جهازك لغرض التعرف الضوئي على الحروف (OCR) وعرض النص لك. لا يتم رفع صورك إلى أي خوادم تابعة لنا.</li>
+              <li data-i18n="p2Li2"><strong>النصوص المستخرجة:</strong> تبقى النصوص التي تستخرجها أو تنسخها أو تعدّلها أو تشاركها تحت سيطرتك الكاملة على جهازك.</li>
+              <li data-i18n="p2Li3"><strong>الحسابات وتسجيل الدخول:</strong> لا يحتوي التطبيق على نظام حسابات أو ملفات تعريف للمستخدمين.</li>
+            </ul>
+          </div>
+
+          <div class="policy-article">
+            <h3 data-i18n="p3Title">3. الأذونات وآلية اختيار الصور</h3>
+            <p data-i18n="p3P1">
+              <strong>لا يطلب تطبيق GeText | مستخرج النصوص أي أذونات خاصة للكاميرا أو الوصول إلى ملفات/صور الجهاز.</strong>
+            </p>
+            <p data-i18n="p3P2">
+              يعتمد التطبيق حصريًا على <strong>منتقي النظام (System Picker)</strong> الخاص بنظام أندرويد، مما يعني أنك أنت من يختار يدويًا الصورة المراد استخراج النص منها، ولا يملك التطبيق صلاحية تصفح مكتبة صورك أو الوصول إلى ملفاتك في الخلفية أو دون اختيارك المباشر.
+            </p>
+          </div>
+
+          <div class="policy-article">
+            <h3 data-i18n="p4Title">4. العمل بدون إنترنت والخدمات الخارجية</h3>
+            <ul class="policy-list">
+              <li data-i18n="p4Li1">صُمّم تطبيق <strong>GeText | مستخرج النصوص</strong> ليعمل <strong>بدون إنترنت</strong>، ولذلك لا يُرسل بياناتك عبر الشبكة لتنفيذ عمليات استخراج النصوص.</li>
+              <li data-i18n="p4Li2">إذا قمت بتحميل التطبيق أو تحديثه عبر منصات خارجية (مثل GitHub أو متاجر التطبيقات)، فإن أي بيانات تقنية أو تفاعلات مرتبطة بتلك المنصات تخضع لسياسات الخصوصية الخاصة بها وحدها.</li>
+            </ul>
+          </div>
+
+          <div class="policy-article">
+            <h3 data-i18n="p5Title">5. أمان البيانات</h3>
+            <p data-i18n="p5P1">
+              نظرًا لأن معالجة الصور والنصوص تتم بالكامل محليًا على جهازك ولا يتم تخزينها على خوادم مركزية لدينا، فإن أمان بياناتك يرتبط بشكل مباشر بأمان جهازك ونظام أندرويد. ننصح بتحديث نظام التشغيل بانتظام واستخدام وسائل حماية الجهاز المناسبة.
+            </p>
+          </div>
+
+          <div class="policy-article">
+            <h3 data-i18n="p6Title">6. خصوصية الأطفال</h3>
+            <p data-i18n="p6P1">
+              تطبيق <strong>GeText | مستخرج النصوص</strong> أداة عامة لاستخراج النصوص ولا يجمع عن قصد أي معلومات شخصية من الأطفال دون سن 13 عامًا (أو السن القانوني المعمول به في بلدك)، إذ لا يتطلب التطبيق أي تسجيل أو جمع بيانات شخصية من الأساس.
+            </p>
+          </div>
+
+          <div class="policy-article">
+            <h3 data-i18n="p7Title">7. التعديلات على سياسة الخصوصية</h3>
+            <p data-i18n="p7P1">
+              قد نقوم بتحديث هذه السياسة من وقت لآخر إذا طرأت تغييرات على التطبيق أو المتطلبات التنظيمية. سيتم تحديث تاريخ <strong>«آخر تحديث»</strong> أعلى هذه الصفحة عند إجراء أي تعديل، ويُعد استمرارك في استخدام التطبيق بعد التحديث موافقة على النسخة المحدّثة.
+            </p>
+          </div>
+
+          <div class="contact-box" id="contact">
+            <div>
+              <h3 style="margin-bottom: 4px;" data-i18n="p8Title">8. التواصل معنا</h3>
+              <p style="color: var(--muted); font-size: 0.94rem;" data-i18n="p8Desc">
+                لأي استفسار أو ملاحظة بخصوص سياسة الخصوصية أو تطبيق GeText | مستخرج النصوص:
+              </p>
+            </div>
+            <div>
+              <span data-i18n="emailLabel">البريد الإلكتروني:</span>
+              <a href="mailto:dev.bahy1@gmail.com">dev.bahy1@gmail.com</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div data-i18n="footerCopy">© 2026 GeText | مستخرج النصوص. جميع الحقوق محفوظة.</div>
+      <div>
+        <a href="mailto:dev.bahy1@gmail.com" style="color: inherit; text-decoration: none;">dev.bahy1@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      ar: {
+        dir: "rtl",
+        langToggle: "EN",
+        themeBtn: "ليلي",
+        brandName: "GeText | مستخرج النصوص",
+        navFeatures: "المزايا",
+        navHow: "طريقة العمل",
+        navPrivacy: "سياسة الخصوصية",
+        navContact: "التواصل",
+        heroBadge: "أندرويد • أوفلاين بالكامل • System Picker",
+        heroTitle: 'استخرج النصوص من الصور بذكاء و<span>خصوصية تامة</span>',
+        heroSubtitle: "تطبيق مجاني لنظام أندرويد يدعم لغات متعددة لاستخراج النصوص من الصور محليًا على جهازك — بدون إنترنت، بدون تسجيل دخول، وبدون طلب أذونات واسعة للوصول إلى الكاميرا أو المعرض.",
+        ctaPrivacy: "اقرأ سياسة الخصوصية",
+        ctaFeatures: "استكشف المزايا",
+        trust1: "✓ مجاني 100%",
+        trust2: "✓ يعمل بدون إنترنت",
+        trust3: "✓ بدون حسابات",
+        trust4: "✓ System Picker فقط",
+        previewTag: "On-Device OCR",
+        pickerTitle: "Android System Picker",
+        pickerDesc: "تختار الصورة يدويًا عبر منتقي النظام المدمج؛ لا يطّلع التطبيق على مكتبة صورك بالكامل ولا يطلب أذونات إضافية.",
+        extractedLabel: "Extracted Text • Local Device",
+        extractedSample: "«نص جاهز للنسخ والتعديل والمشاركة فورًا داخل جهازك دون إرساله إلى أي خادم خارجي.»",
+        featuresTitle: "لماذا GeText | مستخرج النصوص؟",
+        featuresSubtitle: "هندسة بسيطة تركز على الأداء السريع، دعم اللغات المتعددة، واحترام خصوصية المستخدم دون تعقيد.",
+        f1Title: "معالجة محلية بدون إنترنت",
+        f1Desc: "يتم التعرف على النصوص مباشرة على هاتفك دون الحاجة لاتصال شبكة أو رفع صورك إلى خوادم خارجية.",
+        f2Title: "خصوصية عبر System Picker",
+        f2Desc: "لا يطلب التطبيق أذونات الكاميرا أو الوصول الكامل إلى الصور، ويعتمد فقط على منتقي النظام لاختيار الصورة المحددة.",
+        f3Title: "دعم واسع للغات ومجاني",
+        f3Desc: "مصمم لدعم لغات متعددة دون تسجيل دخول أو اشتراكات أو تتبع للبيانات الشخصية.",
+        howTitle: "كيف يعمل التطبيق؟",
+        howSubtitle: "ثلاث خطوات واضحة تحافظ على تحكمك الكامل بالصورة والنص.",
+        s1Title: "اختر صورتك عبر System Picker",
+        s1Desc: "افتح منتقي النظام في أندرويد وحدد الصورة التي ترغب في استخراج النص منها مباشرة.",
+        s2Title: "استخراج فوري على الجهاز",
+        s2Desc: "يقوم التطبيق بقراءة النص محليًا على جهازك بدون إنترنت وبدون الحاجة لإنشاء حساب.",
+        s3Title: "انسخ أو عدّل أو شارك",
+        s3Desc: "يبقى النص المستخرج تحت تصرفك الكامل على جهازك لتنسخه أو تستخدمه في أي وقت.",
+        policyHeading: "سياسة الخصوصية",
+        policySub: "شفافية كاملة حول كيفية عمل تطبيق GeText | مستخرج النصوص وحماية بياناتك.",
+        policyAppLabel: "التطبيق: GeText | مستخرج النصوص",
+        policyUpdated: "آخر تحديث: 14 ديسمبر 2026",
+        policyLead: "مرحبًا بك في <strong>GeText | مستخرج النصوص</strong>! صُمّم هذا التطبيق ليكون أداة سريعة، مجانية، وموثوقة لاستخراج النصوص من الصور عبر نظام أندرويد، مع دعم واسع للغات، <strong>وبدون الحاجة إلى اتصال بالإنترنت أو تسجيل دخول أو أذونات واسعة للوصول إلى الجهاز</strong>. خصوصيتك هي الركيزة الأساسية لطريقة عمل التطبيق.",
+        p1Title: "1. ملخص سريع",
+        p1Li1: "<strong>معالجة محلية بالكامل:</strong> تتم قراءة الصور واستخراج النصوص مباشرة على جهازك دون إرسالها إلى أي خوادم خارجية.",
+        p1Li2: "<strong>يعمل بدون إنترنت:</strong> لا يتطلب التطبيق اتصالًا بالشبكة لأداء وظيفته الأساسية في استخراج النصوص.",
+        p1Li3: "<strong>بدون تسجيل دخول:</strong> لا نطلب منك حسابًا، أو اسم مستخدم، أو كلمة مرور، أو أي بيانات شخصية لتعريف هويتك.",
+        p1Li4: "<strong>بدون أذونات واسعة:</strong> لا يطلب التطبيق أذونات الكاميرا أو الوصول الكامل إلى الصور/الوسائط، ويعتمد فقط على <strong>منتقي النظام (System Picker)</strong>.",
+        p1Li5: "<strong>مجاني بالكامل:</strong> التطبيق مجاني دون جمع أو بيع بيانات شخصية مقابل الاستخدام.",
+        p2Title: "2. البيانات التي نجمعها",
+        p2Intro: "<strong>نحن لا نجمع أو نخزّن أو نشارك أو نبيع أي بيانات شخصية أو صور أو نصوص مستخرجة من جهازك.</strong>",
+        p2Li1: "<strong>الصور المختارة عبر منتقي النظام (System Picker):</strong> عند اختيار صورة من خلال منتقي النظام المدمج في أندرويد، يحصل التطبيق فقط على الصورة المحددة التي اخترتها بنفسك، وتُعالج محليًا على جهازك لغرض التعرف الضوئي على الحروف (OCR) وعرض النص لك. لا يتم رفع صورك إلى أي خوادم تابعة لنا.",
+        p2Li2: "<strong>النصوص المستخرجة:</strong> تبقى النصوص التي تستخرجها أو تنسخها أو تعدّلها أو تشاركها تحت سيطرتك الكاملة على جهازك.",
+        p2Li3: "<strong>الحسابات وتسجيل الدخول:</strong> لا يحتوي التطبيق على نظام حسابات أو ملفات تعريف للمستخدمين.",
+        p3Title: "3. الأذونات وآلية اختيار الصور",
+        p3P1: "<strong>لا يطلب تطبيق GeText | مستخرج النصوص أي أذونات خاصة للكاميرا أو الوصول إلى ملفات/صور الجهاز.</strong>",
+        p3P2: "يعتمد التطبيق حصريًا على <strong>منتقي النظام (System Picker)</strong> الخاص بنظام أندرويد، مما يعني أنك أنت من يختار يدويًا الصورة المراد استخراج النص منها، ولا يملك التطبيق صلاحية تصفح مكتبة صورك أو الوصول إلى ملفاتك في الخلفية أو دون اختيارك المباشر.",
+        p4Title: "4. العمل بدون إنترنت والخدمات الخارجية",
+        p4Li1: "صُمّم تطبيق <strong>GeText | مستخرج النصوص</strong> ليعمل <strong>بدون إنترنت</strong>، ولذلك لا يُرسل بياناتك عبر الشبكة لتنفيذ عمليات استخراج النصوص.",
+        p4Li2: "إذا قمت بتحميل التطبيق أو تحديثه عبر منصات خارجية (مثل GitHub أو متاجر التطبيقات)، فإن أي بيانات تقنية أو تفاعلات مرتبطة بتلك المنصات تخضع لسياسات الخصوصية الخاصة بها وحدها.",
+        p5Title: "5. أمان البيانات",
+        p5P1: "نظرًا لأن معالجة الصور والنصوص تتم بالكامل محليًا على جهازك ولا يتم تخزينها على خوادم مركزية لدينا، فإن أمان بياناتك يرتبط بشكل مباشر بأمان جهازك ونظام أندرويد. ننصح بتحديث نظام التشغيل بانتظام واستخدام وسائل حماية الجهاز المناسبة.",
+        p6Title: "6. خصوصية الأطفال",
+        p6P1: "تطبيق <strong>GeText | مستخرج النصوص</strong> أداة عامة لاستخراج النصوص ولا يجمع عن قصد أي معلومات شخصية من الأطفال دون سن 13 عامًا (أو السن القانوني المعمول به في بلدك)، إذ لا يتطلب التطبيق أي تسجيل أو جمع بيانات شخصية من الأساس.",
+        p7Title: "7. التعديلات على سياسة الخصوصية",
+        p7P1: "قد نقوم بتحديث هذه السياسة من وقت لآخر إذا طرأت تغييرات على التطبيق أو المتطلبات التنظيمية. سيتم تحديث تاريخ <strong>«آخر تحديث»</strong> أعلى هذه الصفحة عند إجراء أي تعديل، ويُعد استمرارك في استخدام التطبيق بعد التحديث موافقة على النسخة المحدّثة.",
+        p8Title: "8. التواصل معنا",
+        p8Desc: "لأي استفسار أو ملاحظة بخصوص سياسة الخصوصية أو تطبيق GeText | مستخرج النصوص:",
+        emailLabel: "البريد الإلكتروني:",
+        footerCopy: "© 2026 GeText | مستخرج النصوص. جميع الحقوق محفوظة."
+      },
+      en: {
+        dir: "ltr",
+        langToggle: "AR",
+        themeBtn: "Dark",
+        brandName: "GeText | مستخرج النصوص",
+        navFeatures: "Features",
+        navHow: "How It Works",
+        navPrivacy: "Privacy Policy",
+        navContact: "Contact",
+        heroBadge: "Android • 100% Offline • System Picker",
+        heroTitle: "Extract Text From Images With <span>Complete Privacy</span>",
+        heroSubtitle: "A free Android app supporting multiple languages to extract text locally on your device — offline, with no login required, and no broad camera or media permissions.",
+        ctaPrivacy: "Read Privacy Policy",
+        ctaFeatures: "Explore Features",
+        trust1: "✓ 100% Free",
+        trust2: "✓ Works Offline",
+        trust3: "✓ No Accounts",
+        trust4: "✓ System Picker Only",
+        previewTag: "On-Device OCR",
+        pickerTitle: "Android System Picker",
+        pickerDesc: "You manually choose a specific image via Android’s built-in picker; the app never browses your full library or requests extra permissions.",
+        extractedLabel: "Extracted Text • Local Device",
+        extractedSample: "“Text ready to copy, edit, and share right on your device without sending it to external servers.”",
+        featuresTitle: "Why GeText | مستخرج النصوص?",
+        featuresSubtitle: "Clean engineering focused on fast local OCR, multi-language support, and user privacy.",
+        f1Title: "Offline On-Device Processing",
+        f1Desc: "Text recognition runs directly on your device without needing an internet connection or uploading images to external servers.",
+        f2Title: "Privacy via System Picker",
+        f2Desc: "No camera or full photo/media permissions are requested—only Android’s System Picker for the item you choose.",
+        f3Title: "Multi-Language & Free",
+        f3Desc: "Built to support many languages with no sign-up, subscriptions, or personal data tracking.",
+        howTitle: "How It Works",
+        howSubtitle: "Three clear steps that keep you in full control of your images and text.",
+        s1Title: "Pick an Image via System Picker",
+        s1Desc: "Select the image you want to scan using Android’s built-in system picker.",
+        s2Title: "Instant Local Extraction",
+        s2Desc: "The app extracts text locally on your device offline with no account required.",
+        s3Title: "Copy, Edit, or Share",
+        s3Desc: "Your extracted text stays under your control on your device whenever you need it.",
+        policyHeading: "Privacy Policy",
+        policySub: "Full transparency on how GeText | مستخرج النصوص works and protects your privacy.",
+        policyAppLabel: "App: GeText | مستخرج النصوص",
+        policyUpdated: "Last updated: December 14, 2026",
+        policyLead: "Welcome to <strong>GeText | مستخرج النصوص</strong>! This app is designed to be a fast, free, and reliable Android tool for extracting text from images across a wide range of languages <strong>without requiring an internet connection, login, or broad device permissions</strong>. Your privacy is built into how the app works.",
+        p1Title: "1. Quick Summary",
+        p1Li1: "<strong>100% On-Device Processing:</strong> Images are read and text is extracted directly on your device without being sent to external servers.",
+        p1Li2: "<strong>Works Offline:</strong> No internet connection is required for core text extraction.",
+        p1Li3: "<strong>No Login Required:</strong> We do not require an account, email, password, or personal profile to use the app.",
+        p1Li4: "<strong>No Broad Permissions:</strong> The app does not request camera or full media/storage permissions, relying solely on the Android <strong>System Picker</strong>.",
+        p1Li5: "<strong>Completely Free:</strong> Free to use without collecting or selling personal data.",
+        p2Title: "2. Information We Collect",
+        p2Intro: "<strong>We do not collect, store, share, or sell any personal data, images, or extracted text from your device.</strong>",
+        p2Li1: "<strong>Images Selected via System Picker:</strong> When you select an image using Android’s built-in <strong>System Picker</strong>, the app accesses only the specific item you choose and processes it locally on your device for Optical Character Recognition (OCR) to display the extracted text. Your images are not uploaded to servers operated by us.",
+        p2Li2: "<strong>Extracted Text:</strong> Any text you extract, copy, edit, or share remains under your control on your device.",
+        p2Li3: "<strong>Accounts & Authentication:</strong> The app has no sign-up, login, or user account system.",
+        p3Title: "3. Permissions & Image Selection",
+        p3P1: "<strong>GeText | مستخرج النصوص does not request camera permissions or broad photo/media access permissions.</strong>",
+        p3P2: "Instead, the app uses Android’s <strong>System Picker</strong>, so you explicitly select the image you want to process. The app cannot browse your gallery or access your files in the background or without your direct selection.",
+        p4Title: "4. Offline Operation & Third-Party Platforms",
+        p4Li1: "<strong>GeText | مستخرج النصوص</strong> is built to work <strong>offline</strong>, so it does not transmit your content over the network to extract text.",
+        p4Li2: "If you download or update the app through third-party platforms or app stores (such as GitHub or an app store), any technical data or interactions handled by those platforms are governed by their own respective privacy policies.",
+        p5Title: "5. Data Security",
+        p5P1: "Because image and text processing happens locally on your device and we do not store your content on central servers, the security of your data depends largely on your device and Android operating system. We recommend keeping your OS up to date and using device security features such as screen lock.",
+        p6Title: "6. Children’s Privacy",
+        p6P1: "<strong>GeText | مستخرج النصوص</strong> is a general-purpose text extraction utility and does not knowingly collect personal information from children under 13 (or the applicable age of digital consent in your region), as the app requires no registration or personal data collection.",
+        p7Title: "7. Changes to This Privacy Policy",
+        p7P1: "We may update this Privacy Policy from time to time as the app evolves or requirements change. The <strong>“Last updated”</strong> date at the top of this page will reflect any updates, and continuing to use the app after changes take effect constitutes acceptance of the revised policy.",
+        p8Title: "8. Contact Us",
+        p8Desc: "If you have any questions, feedback, or concerns regarding this Privacy Policy or GeText | مستخرج النصوص:",
+        emailLabel: "Email:",
+        footerCopy: "© 2026 GeText | مستخرج النصوص. All rights reserved."
+      }
+    };
+
+    const htmlEl = document.documentElement;
+    const langBtn = document.getElementById("langToggle");
+    const themeBtn = document.getElementById("themeToggle");
+
+    let currentLang = localStorage.getItem("getext_lang") || "ar";
+    let currentTheme = localStorage.getItem("getext_theme") || "light";
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("getext_lang", lang);
+      const dict = translations[lang];
+
+      htmlEl.lang = lang;
+      htmlEl.dir = dict.dir;
+      langBtn.textContent = dict.langToggle;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      syncThemeLabel();
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem("getext_theme", theme);
+      htmlEl.setAttribute("data-theme", theme);
+      syncThemeLabel();
+    }
+
+    function syncThemeLabel() {
+      if (currentLang === "ar") {
+        themeBtn.textContent = currentTheme === "light" ? "ليلي" : "نهاري";
+      } else {
+        themeBtn.textContent = currentTheme === "light" ? "Dark" : "Light";
+      }
+    }
+
+    langBtn.addEventListener("click", () => {
+      applyLanguage(currentLang === "ar" ? "en" : "ar");
+    });
+
+    themeBtn.addEventListener("click", () => {
+      applyTheme(currentTheme === "light" ? "dark" : "light");
+    });
+
+    applyTheme(currentTheme);
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>
